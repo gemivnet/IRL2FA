@@ -2,10 +2,12 @@
 //
 // Google Analytics 4 loads only on the live host, and never when the visitor
 // turned it off with the switch in the footer (kept in this browser only) or
-// the browser sends Global Privacy Control. No events, no ads features: page
-// views only. The simulator itself sends nothing anywhere.
+// the browser sends Global Privacy Control. It counts page views and what
+// Analytics measures by itself on the stream (clicks on links to other sites,
+// file downloads, scrolling); no events of our own, no ads features, no Google
+// signals, no form tracking. The simulator itself sends nothing anywhere.
 
-export const GA_ID = 'G-PENDING';
+export const GA_ID = 'G-999RE943N2';
 export const HOST = 'irl2fa.com';
 export const KEY = 'irl2fa-analytics';
 
