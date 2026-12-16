@@ -18,6 +18,8 @@ jobs:
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Pull anonymously (the runner image carries a stale Docker Hub login)
+        run: docker logout
       - name: Prove the pairing model (Tamarin 1.12.0 + Maude 3.5.1 in Docker)
         run: formal/run.sh
       - name: Summary
