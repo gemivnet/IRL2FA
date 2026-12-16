@@ -35,7 +35,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - name: Pull anonymously (the runner image carries a stale Docker Hub login)
         run: docker logout
-      - run: docker build -t irl2fa-verify firmware/verify
+      - run: for i in 1 2 3; do docker build -t irl2fa-verify firmware/verify && exit 0; echo "build attempt $i failed"; sleep 20; done; exit 1
       - name: cppcheck and clang-tidy
         run: docker run --rm -u "$(id -u):$(id -g)" -v "$PWD":/w -w /w/firmware irl2fa-verify make lint
 
@@ -46,7 +46,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - name: Pull anonymously (the runner image carries a stale Docker Hub login)
         run: docker logout
-      - run: docker build -t irl2fa-verify firmware/verify
+      - run: for i in 1 2 3; do docker build -t irl2fa-verify firmware/verify && exit 0; echo "build attempt $i failed"; sleep 20; done; exit 1
       - name: Constant-time check
         run: docker run --rm -u "$(id -u):$(id -g)" -v "$PWD":/w -w /w/firmware irl2fa-verify make ct
 
@@ -56,7 +56,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - name: Pull anonymously (the runner image carries a stale Docker Hub login)
         run: docker logout
-      - run: docker build -t irl2fa-verify firmware/verify
+      - run: for i in 1 2 3; do docker build -t irl2fa-verify firmware/verify && exit 0; echo "build attempt $i failed"; sleep 20; done; exit 1
       - name: Coverage of firmware/core under the host tests (minimum enforced)
         run: |
           docker run --rm -u "$(id -u):$(id -g)" -v "$PWD":/w -w /w/firmware \
@@ -82,7 +82,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - name: Pull anonymously (the runner image carries a stale Docker Hub login)
         run: docker logout
-      - run: docker build -t irl2fa-verify firmware/verify
+      - run: for i in 1 2 3; do docker build -t irl2fa-verify firmware/verify && exit 0; echo "build attempt $i failed"; sleep 20; done; exit 1
       - name: fuzz_${{ matrix.target }}
         run: |
           docker run --rm -u "$(id -u):$(id -g)" -v "$PWD":/w -w /w/firmware irl2fa-verify \
