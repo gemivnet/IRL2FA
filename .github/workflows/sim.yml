@@ -65,3 +65,17 @@ jobs:
     steps:
       - id: deployment
         uses: actions/deploy-pages@v5
+
+      # Tell Bing and the other engines that share IndexNow that the page
+      # changed. The key file is sim/web/<key>.txt; it is public by design.
+      # A refusal or a timeout never fails the deploy.
+      - name: IndexNow
+        continue-on-error: true
+        timeout-minutes: 2
+        env:
+          KEY: c2e08f30125423e2508b4c09d87d2ff4
+        run: |
+          body=$(printf '{"host":"irl2fa.com","key":"%s","keyLocation":"https://irl2fa.com/%s.txt","urlList":["https://irl2fa.com/","https://irl2fa.com/ibom.html"]}' "$KEY" "$KEY")
+          code=$(curl -s --max-time 20 -o /dev/null -w '%{http_code}' -X POST https://api.indexnow.org/indexnow \
+            -H 'Content-Type: application/json; charset=utf-8' --data "$body" || echo fail)
+          echo "indexnow: $code"

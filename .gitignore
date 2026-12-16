@@ -32,6 +32,7 @@ fp-info-cache
 
 # Exported BOM files
 *.xml
+!sim/web/sitemap.xml
 *.csv
 
 ## Ignore Visual Studio temporary files, build results, and

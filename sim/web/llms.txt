@@ -1,0 +1,24 @@
+# IRL2FA
+
+> An open-source, air-gapped hardware key fob. Two people pair their devices once, in person, over infrared; afterwards each device shows a word that changes every 15 seconds, so either can prove to the other that they hold the paired device, which an AI voice clone cannot fake. It is also an offline TOTP authenticator for up to 512 accounts. No USB data, no radio, no network; a 5-way joystick, a 2.13" e-paper screen and a CR2450 coin cell.
+
+Status: v0.2 is a complete, simulated and checked design; no board has been built yet. There is no shop: builders order the assembled board from JLCPCB with the committed files.
+
+## This site
+
+- [Browser simulator](https://irl2fa.com/): two devices running the real firmware compiled to WebAssembly; pair them over a simulated IR link, compare words, check TOTP codes against a phone. Below it: how it works, how to build one, questions.
+- [Interactive BOM](https://irl2fa.com/ibom.html): every part and where it goes on the board.
+- [Schematic (PDF)](https://irl2fa.com/schematic.pdf)
+
+## Source and documentation (GitHub)
+
+- [README](https://github.com/gemivnet/IRL2FA#readme): overview, hardware, build steps, updating, licences
+- [Pairing protocol](https://github.com/gemivnet/IRL2FA/blob/main/docs/pairing-protocol.md): X25519 over IR with a commitment scheme; words from HMAC-SHA256 over 15-second windows on the BIP-39 list
+- [UI flows](https://github.com/gemivnet/IRL2FA/blob/main/docs/ui-flows.md): every screen, simple (family) mode
+- [Firmware updates](https://github.com/gemivnet/IRL2FA/blob/main/docs/firmware-updates.md): signed updates over infrared
+- [Hardware testing](https://github.com/gemivnet/IRL2FA/blob/main/docs/hardware-testing.md): what CI simulates and checks on every change
+- [Releases](https://github.com/gemivnet/IRL2FA/releases)
+
+## Licences
+
+Firmware and simulator AGPL-3.0-or-later; hardware CERN-OHL-S-2.0; case CC-BY-SA-4.0.
