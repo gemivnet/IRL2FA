@@ -21,6 +21,8 @@ jobs:
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Pull anonymously (the runner image carries a stale Docker Hub login)
+        run: docker logout
       - name: Unit tests (ASan + UBSan)
         run: make -C firmware test
       - name: Hand-written STM32U083 addresses, offsets, bits and IRQs against ST's CMSIS header
@@ -31,7 +33,9 @@ jobs:
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - run: docker build -q -t irl2fa-verify firmware/verify
+      - name: Pull anonymously (the runner image carries a stale Docker Hub login)
+        run: docker logout
+      - run: docker build -t irl2fa-verify firmware/verify
       - name: cppcheck and clang-tidy
         run: docker run --rm -u "$(id -u):$(id -g)" -v "$PWD":/w -w /w/firmware irl2fa-verify make lint
 
@@ -40,7 +44,9 @@ jobs:
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - run: docker build -q -t irl2fa-verify firmware/verify
+      - name: Pull anonymously (the runner image carries a stale Docker Hub login)
+        run: docker logout
+      - run: docker build -t irl2fa-verify firmware/verify
       - name: Constant-time check
         run: docker run --rm -u "$(id -u):$(id -g)" -v "$PWD":/w -w /w/firmware irl2fa-verify make ct
 
@@ -48,7 +54,9 @@ jobs:
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - run: docker build -q -t irl2fa-verify firmware/verify
+      - name: Pull anonymously (the runner image carries a stale Docker Hub login)
+        run: docker logout
+      - run: docker build -t irl2fa-verify firmware/verify
       - name: Coverage of firmware/core under the host tests (minimum enforced)
         run: |
           docker run --rm -u "$(id -u):$(id -g)" -v "$PWD":/w -w /w/firmware \
@@ -72,7 +80,9 @@ jobs:
         target: [pairing, store, base32, app, fwupdate]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - run: docker build -q -t irl2fa-verify firmware/verify
+      - name: Pull anonymously (the runner image carries a stale Docker Hub login)
+        run: docker logout
+      - run: docker build -t irl2fa-verify firmware/verify
       - name: fuzz_${{ matrix.target }}
         run: |
           docker run --rm -u "$(id -u):$(id -g)" -v "$PWD":/w -w /w/firmware irl2fa-verify \
@@ -89,6 +99,8 @@ jobs:
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Pull anonymously (the runner image carries a stale Docker Hub login)
+        run: docker logout
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: "3.12"
@@ -104,6 +116,8 @@ jobs:
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Pull anonymously (the runner image carries a stale Docker Hub login)
+        run: docker logout
       - name: Cross build (arm-none-eabi-gcc in Docker)
         run: firmware/port/stm32u0/build.sh
       - name: Size report
@@ -130,6 +144,8 @@ jobs:
     needs: stm32-build
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Pull anonymously (the runner image carries a stale Docker Hub login)
+        run: docker logout
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           name: irl2fa-stm32u083

@@ -14,6 +14,8 @@ jobs:
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v7
+      - name: Pull anonymously (the runner image carries a stale Docker Hub login)
+        run: docker logout
 
       - name: Firmware
         # docs/firmware-updates.md. With the IRL2FA_SIGNING_KEY secret (the
