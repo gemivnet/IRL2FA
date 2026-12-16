@@ -20,7 +20,11 @@ function stored() {
   try { return localStorage.getItem(KEY); } catch (_) { return null; }
 }
 
+let loaded = false;
+
 function load() {
+  if (loaded) return;
+  loaded = true;
   const s = document.createElement('script');
   s.async = true;
   s.src = 'https://www.googletagmanager.com/gtag/js?id=' + GA_ID;
@@ -37,9 +41,11 @@ function footer() {
   const state = document.getElementById('optout-state');
   const btn = document.getElementById('optout-btn');
   const gpc = navigator.globalPrivacyControl === true;
+  const live = location.hostname === HOST;
   const paint = () => {
     const off = stored() === 'off';
-    state.textContent = gpc ? 'off (your browser sends Global Privacy Control)' : off ? 'off in this browser' : 'on';
+    state.textContent = gpc ? 'off (your browser sends Global Privacy Control)'
+      : off ? 'off in this browser' : live ? 'on' : 'off (not the live site)';
     btn.textContent = off ? 'Turn on' : 'Turn off';
     btn.hidden = gpc;
     window['ga-disable-' + GA_ID] = gpc || off;
@@ -49,6 +55,7 @@ function footer() {
       if (stored() === 'off') localStorage.removeItem(KEY);
       else localStorage.setItem(KEY, 'off');
     } catch (_) { /* storage blocked: nothing to remember */ }
+    if (allowed({ hostname: location.hostname, gpc: navigator.globalPrivacyControl, stored: stored() })) load();
     paint();
   });
   box.hidden = false;

@@ -1,6 +1,6 @@
 # IRL2FA
 
-> An open-source, air-gapped hardware key fob. Two people pair their devices once, in person, over infrared; afterwards each device shows a word that changes every 15 seconds, so either can prove a call or message really comes from the other, even against AI voice clones. It is also an offline TOTP authenticator for up to 512 accounts. No USB data, no radio, no network; a 5-way joystick, a 2.13" e-paper screen and a CR2450 coin cell.
+> An open-source, air-gapped hardware key fob. Two people pair their devices once, in person, over infrared; afterwards each device shows a word that changes every 15 seconds, so either can prove to the other that they hold the paired device, which an AI voice clone cannot fake. It is also an offline TOTP authenticator for up to 512 accounts. No USB data, no radio, no network; a 5-way joystick, a 2.13" e-paper screen and a CR2450 coin cell.
 
 Status: v0.2 is a complete, simulated and checked design; no board has been built yet. There is no shop: builders order the assembled board from JLCPCB with the committed files.
 

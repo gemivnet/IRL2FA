@@ -5,7 +5,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>IRL2FA: an air-gapped 2FA key fob that proves who is calling</title>
-  <meta name="description" content="Open-source, offline hardware: paired in person over infrared, it shows a word that proves a caller is who they claim, even against AI voice clones, and keeps TOTP codes off your phone. Try it in your browser.">
+  <meta name="description" content="Open-source, offline hardware: paired in person over infrared, it shows a word that proves a caller holds the device you paired with, which an AI voice clone can't fake, and keeps TOTP codes off your phone. Try it in your browser.">
   <meta name="color-scheme" content="light dark">
   <link rel="canonical" href="https://irl2fa.com/">
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
@@ -17,7 +17,7 @@
   <meta property="og:image" content="https://irl2fa.com/og.png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
-  <meta property="og:image:alt" content="The IRL2FA key fob in its 3D-printed case, beside the words IRL2FA and 'Prove who is calling'">
+  <meta property="og:image:alt" content="A render of the IRL2FA key fob in its 3D-printed case, beside the words IRL2FA and 'Prove who is calling'">
   <meta name="twitter:card" content="summary_large_image">
   <link rel="stylesheet" href="style.css">
   <script type="module" src="app.js"></script>
@@ -52,11 +52,11 @@
           { "@type": "Question", "name": "What does IRL2FA do?",
             "acceptedAnswer": { "@type": "Answer", "text": "It gives two people a shared secret they set up once, in person, over infrared. Afterwards each device shows the word you say and the word you should hear back, changing every 15 seconds. If the reply matches, the other person holds the device you paired with. It is also a standard TOTP authenticator for up to 512 accounts." } },
           { "@type": "Question", "name": "Can an AI voice clone get past it?",
-            "acceptedAnswer": { "@type": "Answer", "text": "A clone can copy a voice but not the word: the words come from HMAC-SHA256 over a 256-bit key that never leaves the two devices and is never transmitted again after pairing. A word proves possession of a paired device and a clock within about 15 seconds, nothing more, so someone holding your unlocked device could answer for you; that is what the PIN is for." } },
+            "acceptedAnswer": { "@type": "Answer", "text": "A clone can copy a voice but not the word: the words come from HMAC-SHA256 over a 256-bit key that each device works out for itself during pairing, so it is never transmitted and never leaves the two devices. A word proves possession of a paired device and a clock within about 15 seconds, nothing more, so someone holding your unlocked device could answer for you; that is what the PIN is for." } },
           { "@type": "Question", "name": "Does it connect to my phone or the internet?",
-            "acceptedAnswer": { "@type": "Answer", "text": "No. It has no USB data port, no radio and no network. The only control is a 5-way joystick, and the only link is a short-range infrared window used for pairing and firmware updates." } },
+            "acceptedAnswer": { "@type": "Answer", "text": "No. It has no USB data port, no radio and no network. The only control is a 5-way joystick, and the only wireless link is a short-range infrared window used for pairing and firmware updates. The debug pads inside the case stay open until the owner locks them from Settings." } },
           { "@type": "Question", "name": "Can I buy one?",
-            "acceptedAnswer": { "@type": "Answer", "text": "There is no shop. The design is open: you order the assembled board from JLCPCB with the committed fabrication files, add a display (about $5), a CR2450 coin cell and a 3D-printed case, and flash the release firmware. The README walks through every step. v0.2 is fully simulated and checked, but no board has been built yet, so treat it as a prototype." } },
+            "acceptedAnswer": { "@type": "Answer", "text": "There is no shop. The design is open: you order the assembled board from JLCPCB with the committed fabrication files, add a display (about $5), a CR2450 coin cell and a 3D-printed case, and flash the release firmware. The README walks through every step. v0.2 is a complete, simulated and checked design, but no board has been built yet, so treat it as a prototype." } },
           { "@type": "Question", "name": "How long does the battery last?",
             "acceptedAnswer": { "@type": "Answer", "text": "About 2.8 years typical and 1.6 years worst case on one CR2450 coin cell at 20 uses a day, from the power model with on-times measured on the emulated firmware." } },
           { "@type": "Question", "name": "What licence is it under?",
@@ -329,9 +329,10 @@
       <h2 id="why-h">Why a word, and why a separate device</h2>
       <p>AI can clone a voice from a few seconds of audio and write messages in anyone's style.
         "It's me, I lost my phone, can you send…" is no longer something you can judge by ear. A shared secret
-        that only the two of you hold settles it: if the caller can't give the word, it isn't them.</p>
+        that only the two of you hold settles it: if the caller can't give the word, don't trust the call. Hang up and
+        call them back.</p>
       <p>The secret lives on a small device with no USB data port, no radio and no network, so malware on a phone
-        or laptop can't read it, and nothing is ever sent again after pairing, so there is nothing to intercept.</p>
+        or laptop can't read it, and the key itself is never transmitted, so there is nothing to intercept.</p>
     </section>
 
     <section class="explain" id="how" aria-labelledby="how-h">
@@ -357,9 +358,10 @@
         </div>
         <div>
           <h3>Secrets at rest</h3>
-          <p>Every record, labels included, is sealed with XChaCha20-Poly1305 in the chip's flash, and the owner
-            locks the chip's debug port from Settings once the device is set up. An optional joystick PIN wraps the
-            key with Argon2i; ten wrong PINs erase the device.</p>
+          <p>Every record, labels included, is sealed with XChaCha20-Poly1305 in the chip's flash. The chip's debug
+            port is open until you lock it (Settings, Lock debug port); until then anyone holding the device with a
+            debug cable can read it. An optional joystick PIN wraps the key with Argon2i; ten wrong PINs erase the
+            device.</p>
         </div>
         <div>
           <h3>For family members</h3>
@@ -380,12 +382,15 @@
       <h2 id="build-h">Build one</h2>
       <ol class="steps">
         <li><strong>Order the assembled board</strong> from JLCPCB with the committed Gerbers, BOM and placement
-          files. Every part has an LCSC number; JLCPCB can also flash the firmware.</li>
+          files. Every part has an LCSC number. You can ask JLCPCB to flash the firmware too; they decide per order and may
+          decline.</li>
         <li><strong>Buy the display</strong>: a Good Display GDEY0213B74, about $5.</li>
         <li><strong>Print the case</strong> in PETG or PLA, no supports.</li>
-        <li><strong>Flash the firmware</strong> from the latest release with any ST-Link, unless JLCPCB did it.
-          Later versions go on over infrared, no cable.</li>
+        <li><strong>Flash the firmware</strong> from the latest release through a Tag-Connect TC2030-NL cable and
+          any ST-Link, with the coin cell fitted, unless JLCPCB did it. Later versions go on over infrared, no
+          cable.</li>
         <li><strong>Assemble</strong>: display flex through the slot, coin cell under its clip, four M2 screws.</li>
+        <li><strong>Lock the debug port</strong> once the device is set up: Settings, Lock debug port.</li>
       </ol>
       <p>Every step, with the order form answers that matter, is in the
         <a href="https://github.com/gemivnet/IRL2FA#build-one">README</a>. Tools for builders:
@@ -406,22 +411,23 @@
       </details>
       <details>
         <summary>Can an AI voice clone get past it?</summary>
-        <p>A clone can copy a voice but not the word: the words come from HMAC-SHA256 over a 256-bit key that never
-          leaves the two devices and is never transmitted again after pairing. A word proves possession of a paired
+        <p>A clone can copy a voice but not the word: the words come from HMAC-SHA256 over a 256-bit key that each
+          device works out for itself during pairing, so it is never transmitted and never leaves the two devices. A word proves possession of a paired
           device and a clock within about 15 seconds, nothing more, so someone holding your unlocked device could
           answer for you; that is what the PIN is for.</p>
       </details>
       <details>
         <summary>Does it connect to my phone or the internet?</summary>
         <p>No. It has no USB data port, no radio and no network. The only control is a 5-way joystick, and the only
-          link is a short-range infrared window used for pairing and firmware updates.</p>
+          wireless link is a short-range infrared window used for pairing and firmware updates. The debug pads inside
+          the case stay open until the owner locks them from Settings.</p>
       </details>
       <details>
         <summary>Can I buy one?</summary>
         <p>There is no shop. The design is open: you order the assembled board from JLCPCB with the committed
           fabrication files, add a display (about $5), a CR2450 coin cell and a 3D-printed case, and flash the
-          release firmware. The README walks through every step. v0.2 is fully simulated and checked, but no board
-          has been built yet, so treat it as a prototype.</p>
+          release firmware. The README walks through every step. v0.2 is a complete, simulated and checked design, but no
+          board has been built yet, so treat it as a prototype.</p>
       </details>
       <details>
         <summary>How long does the battery last?</summary>
@@ -439,8 +445,9 @@
   <footer class="foot wrap">
     <span>IRL2FA · firmware and simulator AGPL-3.0 · hardware CERN-OHL-S-2.0 · case CC-BY-SA-4.0 ·
       <a href="https://github.com/gemivnet/IRL2FA">GitHub</a></span>
-    <span id="optout" hidden>This site counts page views and clicks on links to other sites with Google Analytics.
-      Nothing is sold or shared, and browsers that send Global Privacy Control are never counted. The simulator itself sends nothing.
+    <span id="optout" hidden>This site counts page views, scrolling, file downloads and clicks on links to other
+      sites with Google Analytics, which sets a cookie. It is not used for ads, and browsers that send Global Privacy
+      Control are never counted. The simulator itself sends nothing.
       Counting: <span id="optout-state"></span> <button type="button" class="linkbtn" id="optout-btn"></button></span>
   </footer>
 </body>
