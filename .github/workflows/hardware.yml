@@ -23,6 +23,8 @@ jobs:
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v7
+      - name: Pull anonymously (the runner image carries a stale Docker Hub login)
+        run: docker logout
 
       - name: Build the KiCad + test-tools image
         run: docker build -t irl2fa-hw hardware/ci
@@ -68,6 +70,8 @@ jobs:
       - uses: actions/checkout@v7
         with:
           fetch-depth: 0
+      - name: Pull anonymously (the runner image carries a stale Docker Hub login)
+        run: docker logout
       - name: Render before/after
         run: |
           docker build -t irl2fa-hw hardware/ci
